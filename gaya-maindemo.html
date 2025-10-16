@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>香光尼眾佛學院圖書館－經典樣式進階搜尋（Demo）</title>
+<style>
+  :root { --green:#0a5c2b; --light:#f5f5e8; --dark:#1b1b1b; }
+  body{margin:0;background:var(--light);font-family:system-ui,-apple-system,"Noto Sans TC",Segoe UI,Roboto,Arial;}
+  header{background:var(--green);color:#fff;padding:14px 20px;font-weight:700;letter-spacing:.05em}
+  main{max-width:980px;margin:18px auto;padding:16px 18px;border:6px solid var(--green);border-radius:6px;background:#fff}
+  h1{font-size:20px;margin:0 0 14px 0;color:var(--green)}
+  fieldset{border:none;margin:0;padding:0}
+  .row{display:grid;grid-template-columns:140px 1fr;gap:8px;align-items:center;margin:6px 0}
+  label{color:#2b2b2b;font-weight:600}
+  input[type=text],select{width:100%;padding:8px;border:1px solid #c9c9c9;border-radius:4px}
+  .inline{display:inline-flex;gap:8px;align-items:center}
+  .hint{font-size:12px;color:#666;margin-top:2px}
+  .hr{height:1px;background:#e6e6e6;margin:12px 0}
+  .actions{display:flex;gap:10px;margin-top:12px}
+  button{padding:9px 14px;border:0;border-radius:4px;cursor:pointer;font-weight:700}
+  .primary{background:var(--green);color:#fff}
+  .ghost{background:#e9efe9}
+  footer{max-width:980px;margin:10px auto;color:#666;font-size:12px}
+  @media (max-width:720px){
+    .row{grid-template-columns:1fr}
+    header,main{border-left:0;border-right:0}
+  }
+</style>
+</head>
+<body>
+<header>香光尼眾佛學院圖書館 書目檢索（經典樣式 Demo）</header>
+<main>
+  <h1>進階搜尋</h1>
+
+  <!-- 查詢邏輯＆顯示筆數 -->
+  <div class="row">
+    <label for="logic">查詢欄位邏輯</label>
+    <div class="inline">
+      <label class="inline"><input type="radio" name="logic" value="AND" checked> AND</label>
+      <label class="inline"><input type="radio" name="logic" value="OR"> OR</label>
+      <span class="hint">（多欄之間）</span>
+    </div>
+  </div>
+  <div class="row">
+    <label for="count">每頁顯示</label>
+    <select id="count">
+      <option>20</option><option>50</option><option>100</option>
+    </select>
+  </div>
+
+  <div class="hr"></div>
+
+  <!-- 查詢欄位 -->
+  <fieldset id="qform">
+    <div class="row">
+      <label for="ti">題名</label>
+      <input id="ti" type="text" placeholder="例如：般若心經">
+    </div>
+    <div class="row">
+      <label for="au">著者</label>
+      <input id="au" type="text" placeholder="例如：聖嚴">
+    </div>
+    <div class="row">
+      <label for="kw">關鍵詞</label>
+      <input id="kw" type="text" placeholder="例如：禪修">
+    </div>
+    <div class="row">
+      <label for="pb">出版社</label>
+      <input id="pb" type="text" placeholder="例如：商務印書館">
+    </div>
+    <div class="row">
+      <label>出版年</label>
+      <div class="inline" style="gap:6px;flex-wrap:wrap">
+        <input id="yrFrom" type="text" placeholder="起（YYYY）" style="width:120px">
+        <span>–</span>
+        <input id="yrTo" type="text" placeholder="迄（YYYY）" style="width:120px">
+        <span class="hint">可只填其一</span>
+      </div>
+    </div>
+    <div class="row">
+      <label for="callnum">索書號</label>
+      <input id="callnum" type="text" placeholder="例如：BQ3840 .A1">
+    </div>
+    <div class="row">
+      <label for="isbn">ISBN</label>
+      <input id="isbn" type="text" placeholder="例如：9789571234567">
+    </div>
+  </fieldset>
+
+  <div class="hr"></div>
+
+  <!-- 篩選 -->
+  <fieldset>
+    <div class="row">
+      <label>佛學分類</label>
+      <div class="inline" style="gap:14px;flex-wrap:wrap">
+        <label class="inline"><input type="radio" name="bcat" value="" checked> 不限制</label>
+        <label class="inline"><input type="radio" name="bcat" value="佛學"> 只看佛學</label>
+        <label class="inline"><input type="radio" name="bcat" value="非佛學"> 只看非佛學</label>
+      </div>
+      <div class="hint">（預設以 ccode 套用：limit=ccode,phr:佛學／非佛學）</div>
+    </div>
+
+    <div class="row">
+      <label>資料類型</label>
+      <div class="inline" style="gap:14px;flex-wrap:wrap">
+        <label class="inline"><input type="checkbox" name="itype" value="BOOK"> 圖書</label>
+        <label class="inline"><input type="checkbox" name="itype" value="SERIAL"> 期刊</label>
+        <label class="inline"><input type="checkbox" name="itype" value="AV"> 視聽</label>
+      </div>
+      <div class="hint">（請把 BOOK/SERIAL/AV 改成館方實際 itype 代碼）</div>
+    </div>
+
+    <div class="row">
+      <label for="lang">語言</label>
+      <select id="lang">
+        <option value="">不限</option>
+        <option value="chi">中文</option>
+        <option value="eng">英文</option>
+        <option value="jpn">日文</option>
+      </select>
+      <div class="hint">limit=ln,phr:&lt;語言碼&gt;</div>
+    </div>
+
+    <div class="row">
+      <label for="branch">分館</label>
+      <select id="branch">
+        <option value="">不限</option>
+        <!-- TODO: 把 value 換成實際分館代碼 -->
+        <option value="MAIN">總館</option>
+      </select>
+      <div class="hint">limit=branch:&lt;分館代碼&gt;</div>
+    </div>
+
+    <div class="row">
+      <label for="available">可借用</label>
+      <label class="inline"><input id="available" type="checkbox"> 只顯示可借（available）</label>
+    </div>
+
+    <div class="row">
+      <label for="sort">排序</label>
+      <select id="sort">
+        <option value="">系統預設</option>
+        <option value="pubdate_dsc">出版年 新→舊</option>
+        <option value="title_az">書名 A→Z</option>
+        <option value="author_az">著者 A→Z</option>
+      </select>
+    </div>
+  </fieldset>
+
+  <div class="actions">
+    <button class="primary" id="btnSearch">開始搜尋</button>
+    <button class="ghost" id="btnReset" type="button">清除</button>
+  </div>
+</main>
+
+<footer>
+  Demo 站會從 HTTPS 導向至 Koha 的 HTTP 結果頁；正式上線建議為 Koha 加上 HTTPS 憑證以消除安全警告。
+</footer>
+
+<script>
+/* ===== 小工具：清理字串 / 年份 ===== */
+const toHalfWidth = s => s.replace(/[\uFF01-\uFF5E]/g, ch => 
+  String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g,' ');
+const norm = s => toHalfWidth((s||'').trim());
+const onlyYear = s => (s||'').match(/^\d{4}$/) ? s : '';
+
+/* ===== 產參數助手（模擬 Koha 進階搜尋） =====
+   最終導向：/cgi-bin/koha/opac-search.pl?advsearch=1&idx[]=ti&q[]=...&op[]=AND ...
+*/
+const KOHA_BASE = "http://203.66.178.82/cgi-bin/koha/opac-search.pl";
+
+function pushTerm(params, idx, q){
+  if(!q) return;
+  params.push(['idx[]', idx], ['q[]', q], ['op[]', currentLogic()]);
+}
+function pushLimit(params, expr){
+  if(!expr) return;
+  params.push(['limit[]', expr]);
+}
+function currentLogic(){
+  return document.querySelector('input[name="logic"]:checked').value || 'AND';
+}
+
+document.getElementById('btnSearch').addEventListener('click', (e)=>{
+  e.preventDefault();
+
+  const params = [];
+  params.push(['advsearch','1']);
+
+  // 基本文字欄
+  const ti = norm(document.getElementById('ti').value);
+  const au = norm(document.getElementById('au').value);
+  const kw = norm(document.getElementById('kw').value);
+  const pb = norm(document.getElementById('pb').value);
+  const callnum = norm(document.getElementById('callnum').value);
+  const isbn = norm(document.getElementById('isbn').value);
+
+  pushTerm(params, 'ti', ti);
+  pushTerm(params, 'au', au);
+  pushTerm(params, 'kw', kw);
+  pushTerm(params, 'pb', pb);
+  pushTerm(params, 'callnum,phr', callnum);
+  pushTerm(params, 'isbn', isbn);
+
+  // 年份區間
+  const y1 = onlyYear(norm(document.getElementById('yrFrom').value));
+  const y2 = onlyYear(norm(document.getElementById('yrTo').value));
+  if(y1 && y2){ pushTerm(params, 'yr', `${y1}-${y2}`); }
+  else if(y1){  pushTerm(params, 'yr', `${y1}-`); }
+  else if(y2){  pushTerm(params, 'yr', `-${y2}`); }
+
+  // 佛學分類（ccode）
+  const bcat = document.querySelector('input[name="bcat"]:checked')?.value || '';
+  if(bcat) pushLimit(params, `ccode,phr:${encodeURIComponent(bcat)}`);
+
+  // 資料類型 itype（可多選）
+  document.querySelectorAll('input[name="itype"]:checked').forEach(cb=>{
+    pushLimit(params, `itype,phr:${encodeURIComponent(cb.value)}`);
+  });
+
+  // 語言
+  const lang = document.getElementById('lang').value;
+  if(lang) pushLimit(params, `ln,phr:${lang}`);
+
+  // 分館
+  const branch = document.getElementById('branch').value;
+  if(branch) pushLimit(params, `branch:${branch}`);
+
+  // 可借用
+  if(document.getElementById('available').checked){
+    pushLimit(params, 'available'); // Koha 內建 available 限制
+  }
+
+  // 排序與每頁
+  const sort = document.getElementById('sort').value;
+  const count = document.getElementById('count').value || '20';
+  if(sort) params.push(['sort_by', sort]);
+  if(count) params.push(['count', count]);
+
+  // 去掉多餘最後一個 op[]：Koha 允許最後帶一個；保險起見若最後三個是 idx/q/op 組合才保留
+  // 這裡我們不額外移除，因為 pushTerm 已成對推入。
+
+  // 組 URL
+  const qs = params.map(([k,v])=> `${k}=${v}`).join('&');
+  const url = `${KOHA_BASE}?${qs}`;
+
+  // 導向
+  window.location.href = url;
+});
+
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  document.querySelectorAll('input[type=text]').forEach(i=> i.value='');
+  document.querySelector('input[name="logic"][value="AND"]').checked = true;
+  document.getElementById('count').value = '20';
+  document.querySelector('input[name="bcat"][value=""]').checked = true;
+  document.querySelectorAll('input[name="itype"]').forEach(i=> i.checked=false);
+  document.getElementById('lang').value='';
+  document.getElementById('branch').value='';
+  document.getElementById('available').checked=false;
+  document.getElementById('sort').value='';
+});
+</script>
+</body>
+</html>
